@@ -1,0 +1,57 @@
+# Example configuration for the Energy Anomaly Detector.
+# Copy to config.yaml to customise:  cp config.example.yaml config.yaml
+# Any key you leave out falls back to the built-in default shown here.
+
+data:
+  sep: ";"                          # field separator (auto-detected if wrong)
+  na_values: ["?"]                  # strings treated as missing (UCI uses "?")
+  datetime_format: "%d/%m/%Y %H:%M:%S"
+  target_column: "Global_active_power"   # quantity monitored for anomalies (kW)
+  datetime_columns: ["Date", "Time"]     # UCI layout; generic files may use one
+                                         # column named datetime/timestamp/time
+  sample_path: "data/sample/sample_household_power.txt"
+
+validation:
+  min_rows: 200                     # refuse files shorter than this
+  max_missing_ratio: 0.6            # refuse if more of the target is missing
+  max_bad_datetime_ratio: 0.2       # refuse if more timestamps are unparsable
+
+cleaning:
+  non_negative_columns:             # negative readings are physically invalid
+    - Global_active_power
+    - Global_reactive_power
+    - Voltage
+    - Global_intensity
+    - Sub_metering_1
+    - Sub_metering_2
+    - Sub_metering_3
+  max_gap_fill: "3h"                # interpolate gaps up to this length only
+
+transform:
+  resample_rule: "h"                # analysis frequency (hourly)
+  sum_columns:                      # energy columns are summed, others averaged
+    - Sub_metering_1
+    - Sub_metering_2
+    - Sub_metering_3
+  rolling_window: 24                # hours used for rolling statistics
+
+model:
+  contamination: 0.01               # expected share of anomalous hours
+  n_estimators: 200
+  random_state: 42
+  zscore_threshold: 3.0             # baseline detector threshold
+
+evaluation:
+  enabled: true
+  n_runs: 3                         # repeated injection experiments
+  injection_fraction: 0.01          # share of hours turned into anomalies
+  spike_mode: "additive"            # additive: + factor x mean load | multiplicative: x factor
+  spike_range: [1.5, 3.0]           # factor range for injected spikes (use [2.5, 4.0]
+                                    # with spike_mode: multiplicative)
+  drop_factor: 0.1                  # multiplier for injected drops (outages)
+  seed: 123
+
+output:
+  directory: "outputs"
+  log_file: "logs/app.log"
+  log_level: "INFO"
