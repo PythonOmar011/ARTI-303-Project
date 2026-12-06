@@ -8,12 +8,10 @@ from __future__ import annotations
 import copy
 import io
 import json
-from pathlib import Path
-
 import matplotlib.pyplot as plt
 import streamlit as st
 
-from src.config import load_config
+from src.config import load_config, resolve_path
 from src.data_loader import load_data
 from src.eda import (
     plot_anomalies,
@@ -36,7 +34,7 @@ st.set_page_config(page_title="Energy Anomaly Detector", page_icon="⚡", layout
 def get_config() -> dict:
     """Load configuration and start logging once per server process."""
     cfg = load_config("config.yaml")
-    setup_logging(cfg["output"]["log_file"], cfg["output"]["log_level"])
+    setup_logging(str(resolve_path(cfg["output"]["log_file"])), cfg["output"]["log_level"])
     return cfg
 
 
@@ -82,7 +80,7 @@ def main() -> None:
     # --------------------------------------------------------------- load step
     try:
         if source == "Use bundled sample":
-            sample = Path(cfg["data"]["sample_path"])
+            sample = resolve_path(cfg["data"]["sample_path"])
             if not sample.is_file():
                 st.error(f"Sample file not found at '{sample}'.")
                 st.stop()
@@ -129,7 +127,9 @@ def main() -> None:
         try:
             with st.spinner("Cleaning, engineering features and detecting anomalies..."):
                 st.session_state["result"] = run_pipeline(df, meta, run_cfg, target)
-                st.session_state["result_key"] = (meta["source_name"], meta["rows_loaded"], target)
+                st.session_state["result_key"] = (
+                    meta["source_name"], meta["rows_loaded"], target, contamination, z_threshold, run_eval
+                )
         except EnergyAnomalyError as exc:
             st.session_state.pop("result", None)
             st.error(f"❌ {exc}")
@@ -140,8 +140,9 @@ def main() -> None:
             st.error(f"Unexpected error during analysis: {exc}")
 
     result = st.session_state.get("result")
-    if st.session_state.get("result_key") != (meta["source_name"], meta["rows_loaded"], target):
-        result = None  # different file or column selected since the last run
+    current_key = (meta["source_name"], meta["rows_loaded"], target, contamination, z_threshold, run_eval)
+    if st.session_state.get("result_key") != current_key:
+        result = None  # file, column or settings changed since the last run
     if result is None:
         st.info("Choose your settings and press **Run analysis**.")
         st.stop()
@@ -222,7 +223,7 @@ Isolation Forest flags the most isolated hours.
 **Limitations**
 * The data have no real anomaly labels, so accuracy is measured on *injected* anomalies; real faults may differ.
 * "Unusual" is relative to this household's own history, so a new or changing household needs time to build a profile.
-* The model flags a fixed share of hours (the slider); it cannot tell *why* an hour is unusual (holiday, fault, guests).
+* The model flags a fixed share of hours (the slider), so it will flag some hours even in perfectly normal data; it cannot tell *why* an hour is unusual (holiday, fault, guests).
 * One household only; results may not transfer to other homes or climates.
 """
         )

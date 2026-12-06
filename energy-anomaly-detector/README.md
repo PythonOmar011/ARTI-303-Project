@@ -5,7 +5,7 @@
 
 A Python application that loads household electricity-meter data, validates and cleans it, explores it, and uses an **Isolation Forest** (unsupervised machine learning) to flag hours of unusual consumption. Results are shown in an interactive **Streamlit** app and can also be produced from the command line.
 
-> **Team:** _Name 1 (ID)_, _Name 2 (ID)_, … &nbsp;|&nbsp; **Instructor:** _name_
+> **Team:** Ahmed Mubrak, Badr Baebad, Omar Aboulsamh, Fahad Al-Gosaibi, Faisal Al-Mabrouk, … &nbsp;|&nbsp; **Instructor:** Yazan Al-Omari
 
 ---
 
@@ -70,7 +70,8 @@ energy-anomaly-detector/
 │   ├── evaluate.py           # AI evaluation (injected anomalies, error analysis)
 │   ├── exporter.py           # 7 EXPORT
 │   └── pipeline.py           # glue + 8 SUMMARY
-├── tests/                    # pytest suite (30 tests)
+├── tests/                    # pytest suite (36 tests)
+├── notebooks/                # Google Colab version of the demo
 ├── data/sample/              # sample + example inputs (see data/sample/README.md)
 └── docs/AI_USAGE_REPORT.md   # AI tool transparency report (template – complete it)
 ```
@@ -79,7 +80,7 @@ energy-anomaly-detector/
 
 ## 4. Setup and run
 
-Requires **Python 3.10+**. Run all commands from the project root.
+Requires **Python 3.10+** (tested on 3.11, 3.12 and 3.13; 3.10 is expected to work but was not tested). Run all commands from the project folder (the app and CLI also find their config, sample data and logs when started from another folder).
 
 ```bash
 # 1. Create and activate a virtual environment
@@ -157,18 +158,20 @@ Invalid files (empty, no timestamp column, too short, constant, coarser than hou
 
 *Harder injection style* (`spike_mode: multiplicative`, spikes = reading × 2.5–4): Isolation Forest F1 **0.303** / ROC-AUC 0.836 vs baseline F1 0.149 / ROC-AUC 0.656. The forest wins under both designs, but absolute numbers depend on how anomalies are simulated.
 
+**Why Isolation Forest's precision, recall and F1 are identical:** the detector is told to flag 1 % of hours and 1 % of hours were injected, so it flags exactly as many hours as there are anomalies (342 of 342). Every miss is then also a false alarm, which forces precision = recall = F1. The baseline has no such fixed budget, so its numbers differ. ROC-AUC is threshold-free and is the fairest single comparison.
+
 **On the real data** the detector flags 342 of 34,169 hours (1.0 %): 326 spikes and 16 drops, e.g. 4.63 kW at 23:00 on a Sunday when ~0.54 kW is typical (8.6×).
 
-**Error analysis** (shown in the app, *AI evaluation* tab): recall is higher for spikes (0.55) than drops (0.33); missed anomalies are mostly injected hours that remain inside normal variation (e.g. a small spike on an already busy evening); many "false positives" are genuine unusual hours that exist in the real data but are not in the synthetic labels, so **precision is a conservative estimate**.
+**Error analysis** (shown in the app, *AI evaluation* tab): recall is higher for spikes (0.55) than drops (0.33); missed anomalies are mostly injected hours that remain inside normal variation (e.g. a small spike on an already busy evening); the flag budget is **shared** with the real unusual hours already in the data. In our run all 171 "false positives" were hours that the model also flags on the original, un-injected series, so they are probably genuine unusual hours rather than errors, and **precision is a conservative estimate**. Drops are recovered less often (33 %) than spikes (55 %): many missed drops fall on already-low or irregular hours, and missed spikes are smaller (median ≈ 3× typical) than caught ones (≈ 7×).
 
 ---
 
 ## 7. Testing and reproducibility
 
-* `pytest -q` runs 30 tests covering configuration, loading (UCI + generic, bad timestamps, empty/invalid files), validation, cleaning (gap filling, duplicates, negatives, resampling), features, the detector, anomaly injection reproducibility, evaluation, export, the full pipeline and a headless Streamlit smoke test.
+* `pytest -q` runs 36 tests covering configuration, loading (UCI + generic, bad timestamps, empty/invalid files), validation, cleaning (gap filling, duplicates, negatives, resampling), features, the detector, anomaly injection reproducibility, evaluation, export, the full pipeline and model save/load, running from a different folder, and headless Streamlit smoke tests.
 * All randomness is seeded (`model.random_state`, `evaluation.seed`) – re-running gives identical results.
 * **Expected behaviour on example inputs** – see [`data/sample/README.md`](data/sample/README.md).
-* Tested with Python 3.12, pandas 3.0, scikit-learn 1.9, Streamlit 1.67.
+* Tested with pandas 2.2 – 3.1, scikit-learn 1.9, Streamlit 1.67 on Python 3.11–3.13 (also runs on Google Colab – see `notebooks/`).
 
 ---
 
@@ -176,7 +179,7 @@ Invalid files (empty, no timestamp column, too short, constant, coarser than hou
 
 * Accuracy is measured on **synthetic anomalies**; real faults may look different.
 * "Unusual" is relative to the household's own history – a new household needs weeks of data to build a profile.
-* The detector flags a fixed share of hours; it cannot say *why* (holiday, guests, fault).
+* The detector always flags a fixed share of hours (the `contamination` setting), so it will flag some hours even on perfectly normal data (about 1 % by default); it cannot say *why* (holiday, guests, fault). Lower the sensitivity slider for stricter alerts.
 * One household, one climate; results may not transfer.
 * Cleaning does not fill outages longer than 3 h, so those periods are excluded from analysis.
 

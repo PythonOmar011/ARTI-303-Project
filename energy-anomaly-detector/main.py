@@ -9,7 +9,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from src.config import load_config
+from src.config import load_config, resolve_path
 from src.exceptions import EnergyAnomalyError
 from src.exporter import export_results, summary_to_markdown
 from src.logger import setup_logging
@@ -33,11 +33,12 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     try:
         cfg = load_config(args.config)
-        setup_logging(cfg["output"]["log_file"], cfg["output"]["log_level"])
+        setup_logging(str(resolve_path(cfg["output"]["log_file"])), cfg["output"]["log_level"])
         if args.no_eval:
             cfg["evaluation"]["enabled"] = False
         result = run_from_source(args.input, cfg, target=args.target)
-        files = export_results(result, args.output or cfg["output"]["directory"], not args.no_figures)
+        out_dir = args.output or resolve_path(cfg["output"]["directory"])
+        files = export_results(result, out_dir, not args.no_figures)
     except EnergyAnomalyError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
