@@ -1,0 +1,130 @@
+# AI Usage Report – ARTI303 Final Project (Group-2)
+
+**Course:** ARTI303 – Programming for Artificial Intelligence · **Instructor:** Dr. Yazan Mahmoud Al-Omari
+**Project:** Energy Anomaly Detector (detecting unusual household energy consumption)
+**Version covered:** v1.1 of the repository (final ZIP) · **Date:** December 6, 2026
+**Repository:** https://github.com/PythonOmar011/ARTI-303-Project/tree/main
+
+| Group-2 member | ID |
+|---|---|
+| Fahad Ghassan Al-Gosaibi | 2250002541 |
+| Ahmed Mubarak Alammari | 2250007220 |
+| Badr Abdullah Ba'ebad | 2250005216 |
+| Faisal Ahmed Al-Mabrouk | 2250000685 |
+| Omar Mohammed Aboulsamh | 2250005181 |
+
+> **Summary.** An AI assistant (Claude) produced most of the code, tests, documentation, notebook and report drafts in this repository. This report records that openly: which tool was used (Section 1), the prompts (Section 2), what was generated (Section 3), what was checked and corrected (Section 4), what the team did itself (Section 5), the limits of the assistance (Section 6) and our statement (Section 7).
+
+---
+
+## 1. Tools used
+
+| Tool | Version / access | Dates | What it was used for |
+|---|---|---|---|
+| Claude (Anthropic) – chat assistant on claude.ai | Claude Sonnet 5.5 | 30 Nov – 6 Dec 2026 | Project proposal text, dataset search and inspection, writing and running the Python code and tests, README, Colab notebook, report and this log |
+| Claude's built-in code-execution sandbox | Python 3.12/3.13, pandas 2.2–3.1, scikit-learn 1.9, Streamlit 1.67 | same | Running the code on the real dataset, running tests, taking screenshots of the app |
+| Claude's web search | – | 30 Nov 2026 | Finding the dataset record, its description and license listing (UCI / Kaggle) |
+
+The assistant used no other generative-AI tool. No other AI tool is documented in this report.
+
+**Datasets, libraries and models acknowledged:** UCI *Individual Household Electric Power Consumption* (Hebrail & Berard, CC BY 4.0); pandas, NumPy, scikit-learn (Isolation Forest, no pretrained model), matplotlib, seaborn, PyYAML, joblib, Streamlit, pytest.
+
+---
+
+## 2. Prompt log
+
+Prompts are summarised; the first one included a screenshot of our row in the topic-selection sheet and the course guidelines PDF.
+
+| # | Date | Prompt (summary) | What the AI produced | How it was used |
+|---|---|---|---|---|
+| 1 | 30 Nov | "I chose an AI project about detecting unusual energy consumption. Give a brief description, a public dataset, and follow the guidelines/rubric accurately for full marks." | One-paragraph proposal, dataset options (UCI/Kaggle household power, two alternatives), rubric-to-plan table, repository layout, deliverables checklist | Proposal text for the topic sheet; plan followed for the project |
+| 2 | 30 Nov | Uploaded `household_power_consumption.txt`: "Is this the file I can use? It is .txt, not .csv." | Inspected the file (semicolon-separated, 2,075,259 rows, `?` = missing, day-first dates) and gave loading code and cleaning cautions | Confirmed the Kaggle file is usable; informed the loader design |
+| 3 | 30 Nov | "Create README.md, requirements.txt and the .py source code with modules according to the project requirements, satisfying the Excellent criteria." | The full repository: 12 modules in `src/`, `app.py`, `main.py`, config example, 30 tests, sample data, README, AI-usage template; ran it on the real dataset and reported metrics | Base of the project |
+| 4 | 4 Dec | "In the ZIP, is the CSV dataset there?" | Explained that only a 3-week sample is included (full file is 133 MB) | README and sample documentation |
+| 5 | 4 Dec | "With GitHub installed locally, can I upload the dataset, or is a sample in the ZIP?" | Git commands and options (sample, zipped file, Git LFS) | Decided to keep the sample and exclude the full file |
+| 6 | 5 Dec | "Can the program run on Google Colab if it fails locally in VS Code?" | `Energy_Anomaly_Detector_Colab.ipynb`; checked the code on pandas 2.2 | Fallback for demos |
+| 7 | 6 Dec | "Check whether my AI project has any problems – just check and tell me." | Audit: lint, tests, invalid-input tests, comparison of README claims with real results; 7 findings | Drove the fixes in prompt 8 |
+| 8 | 6 Dec | "Fix it, then send me an updated ZIP and notebook." | Fixes (see Section 4), 6 new tests, README changes, v1.1 ZIP and notebook | Current version |
+| 9 | 6 Dec | "Refer to the guidelines – the project must match the full-mark rubric." / "Does the code meet full marks?" | Row-by-row rubric assessment; listed missing documents | Led to this report and the project report |
+| 10 | 6 Dec | Screenshot of the Streamlit app through a Colab tunnel showing "Failed to fetch dynamically imported module" | Explained that the free tunnel, not the project, was failing; offered a replacement cell | Colab cells 4–5 used instead of the tunnel |
+| 11 | 6 Dec | "I want the report and AI usage log for the most recent version." | `docs/Project_Report.pdf`, screenshots, this report | Submission documents |
+| 12 | 6 Dec | Sent the team table (names, IDs, instructor) and the presentation slide "Team and contributions"; "Redo the MD and Project Report." | Report and this log regenerated with the team details; contribution tables filled with the slide allocations only | Current versions of both documents |
+
+---
+
+## 3. What the AI generated
+
+| Artefact | Generated by AI? | Notes |
+|---|---|---|
+| `src/*.py` (config, logger, exceptions, data_loader, validation, cleaning, eda, features, model, evaluate, exporter, pipeline) | Yes | Design (Load→Validate→Clean→Explore→Visualize→Transform→Export→Summary), feature set and evaluation design were proposed by the AI |
+| `app.py`, `main.py` | Yes | |
+| `tests/` (36 tests) | Yes | |
+| `config.example.yaml`, `requirements.txt`, `.gitignore` | Yes | |
+| `data/sample/*` | Partly | The sample is a 21-day cut of the real dataset made by an AI-written script; the two invalid files are artificial examples |
+| `README.md`, `data/sample/README.md` | Yes | Numbers in them come from runs on the real data (Section 4) |
+| `notebooks/Energy_Anomaly_Detector_Colab.ipynb` | Yes | Streamlit-tunnel cell is untested |
+| `docs/Project_Report.pdf`, architecture diagram, screenshots | Yes | Screenshots were taken from the running app; names, IDs and contributions are left blank |
+| This report | Yes (Sections 1–4, 6) | Section 5 and the team signatures are for the team |
+
+---
+
+## 4. Verification and corrections
+
+The AI ran its own code in a sandbox and corrected what failed. The table lists the real problems found, how they were found and how they were fixed. These are examples of AI mistakes that were caught; they are not a guarantee that no mistakes remain.
+
+| # | AI output | How it was checked | Problem found | Correction | Evidence |
+|---|---|---|---|---|---|
+| 1 | Script extracting a 3-week sample | Counted lines of the output file | First attempt wrote only the header: the file's dates are not zero-padded (`2/6/2007`), but the script matched `02/06/2007` | Match un-padded dates; sample now has 30,240 rows | `data/sample/sample_household_power.txt` |
+| 2 | Date parsing for generic CSV files | Ran the CLI on `generic_hourly_example.csv` and compared the printed period with the data | ISO dates (`2007-06-02`) were read day-first as 6 February | Added an ISO-8601 step before the day-first fallback | `test_iso_dates_are_not_read_day_first` |
+| 3 | First feature set (absolute deviations) | Ran the injected-anomaly evaluation on the full dataset | Weak: F1 ≈ 0.19–0.22, ROC-AUC ≈ 0.77 | Compared feature sets; switched to relative (log-ratio) features: F1 0.48, ROC-AUC 0.98 | `src/features.py`, report Section 8 |
+| 4 | Injection design for the evaluation | Compared multiplicative and additive spikes | The design was chosen **after** seeing results, which could flatter the model | Both designs are reported (multiplicative: F1 0.303, ROC-AUC 0.836; baseline 0.149 / 0.656); the choice is documented | README §6, report §8 |
+| 5 | Paths in `app.py` / `main.py` | Audit: started the app and CLI from a different folder | "Sample file not found", `config.yaml` silently ignored, `logs/` created in the wrong folder | Paths resolved from the project folder (`resolve_path`) | `test_app_works_when_started_from_another_folder`, `test_cli_works_from_another_folder` |
+| 6 | Streamlit state | Audit | Old results stayed visible after sliders were changed | Results are hidden until **Run analysis** is pressed again | `test_results_hidden_when_settings_change` |
+| 7 | README explanation of errors | Re-ran the full dataset and checked each claim | Claim that missed anomalies were "inside normal variation" was only true for spikes (missed drops were large); precision = recall = F1 was unexplained | Text corrected; explained that 1 % flagged and 1 % injected force identical values; showed all 171 false alarms are also flagged on the original data | README §6, report §8 |
+| 8 | Python / pandas compatibility | Ran the 36 tests in separate environments | Only pandas 3.0 had been tested at first | Tests pass on Python 3.11, 3.12, 3.13 and pandas 2.2–3.1; Python 3.10 **not** tested | README §7 |
+| 9 | Code lint | `pyflakes` | Unused variable and imports; `joblib` used but not listed | Removed; added to `requirements.txt` | pyflakes clean |
+| 10 | Invalid input | Fed 6 malformed inputs (binary, HTML, plain text, wrong encoding, text-only columns, all-missing target) | – | All gave clear error messages, none crashed | pipeline and loader tests |
+| 11 | Colab Streamlit cell | **Reported by the team member**, not found by the AI | The free `loca.lt` tunnel failed to load widget scripts; the cell had been delivered untested | Told the user to use the notebook's result cells instead; offered a Cloudflare-tunnel replacement (also untested) | Chat, prompt 10 |
+| 12 | Numbers in README and report | Re-ran the full dataset from a clean copy of the ZIP | – | 34,169 hours; 342 flagged (326 spikes, 16 drops); Isolation Forest F1 0.480, ROC-AUC 0.981; baseline F1 0.231, ROC-AUC 0.894 | `outputs/` after `python main.py` |
+
+### Verification by the team
+
+The team supplied the dataset (downloaded from Kaggle) and the course guidelines, and the results above were produced on that dataset. A problem the team met while trying the Colab version of the app (item 11) was reported back and answered. Evidence for the other items comes from the assistant's own runs, listed in the table.
+
+---
+
+## 5. What we implemented independently
+
+The code, tests, documentation drafts, notebook and report were generated by the AI assistant (Section 3); the team did not write them from scratch. The team's own, independent contribution was:
+
+- **Chose the topic** (detecting unusual energy consumption) and registered it in the topic-selection sheet.
+- **Downloaded the dataset** from Kaggle and supplied it to the assistant.
+- **Directed the work** with the prompts in Section 2, supplied the course guidelines, and reported problems met along the way (for example the Colab tunnel failure, Section 4 item 11).
+- **Prepared the presentation**, in which each member is responsible for explaining one part of the project:
+
+| Member | ID | Contribution |
+|---|---|---|
+| Fahad Ghassan Al-Gosaibi | 2250002541 | Error analysis and live demonstration of the application |
+| Ahmed Mubarak Alammari | 2250007220 | AI method and evaluation results |
+| Badr Abdullah Ba'ebad | 2250005216 | Data processing workflow and software engineering practices |
+| Faisal Ahmed Al-Mabrouk | 2250000685 | Problem definition and project motivation |
+| Omar Mohammed Aboulsamh | 2250005181 | Justification for using AI; dataset selection, source and ethics; limitations and future work |
+
+---
+
+## 6. Known limitations of the AI assistance
+
+- Evaluation uses **injected** anomalies because the data have no labels; the AI chose the injection design, and results depend on it (Section 4, item 4).
+- The assistant could not test on Python 3.10, on a deployed Streamlit server, or inside Google Colab itself.
+- The AI wrote the license statement (CC BY 4.0) from the dataset page listing; the team must re-check it at submission.
+- AI-generated text can contain errors; the checks above reduce but do not remove this risk.
+
+---
+
+## 7. Statement
+
+We acknowledge all datasets, code, libraries, pretrained models and AI assistance used in this project, as listed above. The assistant Claude generated most of the code and documentation in this repository; the team's own contribution is described in Section 5. Every member can explain the part they are responsible for.
+
+**Group-2** · Fahad Ghassan Al-Gosaibi (2250002541) · Ahmed Mubarak Alammari (2250007220) · Badr Abdullah Ba'ebad (2250005216) · Faisal Ahmed Al-Mabrouk (2250000685) · Omar Mohammed Aboulsamh (2250005181)
+
+December 6, 2026
