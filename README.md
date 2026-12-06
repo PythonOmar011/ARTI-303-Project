@@ -184,7 +184,7 @@ Invalid files (empty, no timestamp column, too short, constant, coarser than hou
 * Cleaning does not fill outages longer than 3 h, so those periods are excluded from analysis.
 
 ## 9. AI tool transparency
-See [`docs/AI_Updated_Usage_Report.md`](docs/AI_Updated_Usage_Report) – lists tools, prompts, suggestions, verification and what the team implemented independently.
+See [`docs/AI_Updated_Usage_Report.md`](docs/AI_Updated_Usage_Report) – lists tools, prompts, suggestions, verification and what the team implemented independently. In case the link does not work, check it in the docs folder.
 
 ## 10. Individual contributions
 
@@ -194,8 +194,7 @@ See [`docs/AI_Updated_Usage_Report.md`](docs/AI_Updated_Usage_Report) – lists 
 Ahmed Mubarak Alammari | AI method and evaluation results
 Badr Abdullah Ba'ebad | Data processing workflow and software engineering practices
 Faisal Ahmed Al-Mabrouk | Problem definition and project motivation
-Omar Mohammed Aboulsamh | Justification for using AI; dataset selection, source and ethics;
-limitations and future work |
+Omar Mohammed Aboulsamh | Justification for using AI; dataset selection, source and ethics; limitations and future work |
 
 ## 11. Acknowledgements
 Dataset: Hebrail & Berard (UCI, CC BY 4.0). Libraries: pandas, NumPy, scikit-learn, matplotlib, seaborn, PyYAML, Streamlit, pytest.
