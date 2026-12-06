@@ -184,7 +184,7 @@ Invalid files (empty, no timestamp column, too short, constant, coarser than hou
 * Cleaning does not fill outages longer than 3 h, so those periods are excluded from analysis.
 
 ## 9. AI tool transparency
-See [`docs/AI_USAGE_REPORT.md`](docs/AI_USAGE_REPORT.md) – lists tools, prompts, suggestions, verification and what the team implemented independently.
+See [`docs/AI_Updated_Usage_Report.md`](docs/AI_Updated_Usage_Report) – lists tools, prompts, suggestions, verification and what the team implemented independently.
 
 ## 10. Individual contributions
 
